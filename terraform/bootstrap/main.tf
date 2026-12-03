@@ -10,15 +10,16 @@ resource "azurerm_resource_group" "rg-acme-tfstate" {
 }
 
 resource "azurerm_storage_account" "stacmetfstatetel99p" {
-  name                       = "stacmetfstatetel99p"
-  resource_group_name        = azurerm_resource_group.rg-acme-tfstate.name
-  account_tier               = "Standard"
-  account_replication_type   = "LRS"
-  account_kind               = "StorageV2"
-  location                   = "swedencentral"
-  min_tls_version            = "TLS1_2"
-  https_traffic_only_enabled = true
-  shared_access_key_enabled  = false
+  name                            = "stacmetfstatetel99p"
+  resource_group_name             = azurerm_resource_group.rg-acme-tfstate.name
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  account_kind                    = "StorageV2"
+  location                        = "swedencentral"
+  min_tls_version                 = "TLS1_2"
+  https_traffic_only_enabled      = true
+  shared_access_key_enabled       = false
+  allow_nested_items_to_be_public = false
   tags = {
     "owner"    = "sebastian"
     "env"      = "platform"
