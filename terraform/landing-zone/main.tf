@@ -4,6 +4,6 @@ resource "azurerm_resource_group" "rg-acme-hub" {
   tags = {
     "owner"      = "sebastian"
     "env"        = "hub"
-    "managed_by" = "teraform"
+    "managed_by" = "terraform"
   }
 }
