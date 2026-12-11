@@ -19,3 +19,10 @@ resource "azurerm_subnet" "subnets" {
   resource_group_name  = azurerm_resource_group.rg-acme-hub.name
   address_prefixes     = [each.value.prefix]
 }
+
+resource "azurerm_network_security_group" "nw-security-groups" {
+  for_each            = var.hub_subnets
+  resource_group_name = azurerm_resource_group.rg-acme-hub.name
+  location            = var.location
+  name                = "nsg-${var.prefix}-hub-${each.key}"
+}
