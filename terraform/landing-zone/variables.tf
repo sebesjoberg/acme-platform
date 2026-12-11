@@ -41,3 +41,19 @@ variable "envs" {
     error_message = "envs must contain at least one environment."
   }
 }
+
+variable "hub_subnets" {
+  description = "Hub subnets: short name => settings. Names are built in main.tf, eg snet-<key> and nsg-<prefix>-hub-<key>"
+  type = map(object({
+    prefix = string
+  }))
+  default = {
+    shared = { prefix = "10.0.1.0/24" }
+    runner = { prefix = "10.0.2.0/24" }
+    pe     = { prefix = "10.0.3.0/24" }
+  }
+  validation {
+    condition     = alltrue([for s in values(var.hub_subnets) : can(cidrhost(s.prefix, 0))])
+    error_message = "every hub subnet prefix must be a valid CIDR, eg 10.0.1.0/24."
+  }
+}
