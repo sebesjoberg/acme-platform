@@ -70,13 +70,14 @@ variable "hub_subnets" {
 variable "spoke_subnets" {
   description = "Subnets created in every spoke VNet: short name => position in the env's address_space. Prefix = cidrsubnet(address_space, newbits, netnum)"
   type = map(object({
-    newbits = number
-    netnum  = number
+    newbits    = number
+    netnum     = number
+    delegation = optional(string)
   }))
   default = {
-    app = { newbits = 8, netnum = 1 } # 10.x.1.0/24
-    pe  = { newbits = 8, netnum = 2 } # 10.x.2.0/24
-    aca = { newbits = 7, netnum = 2 } # 10.x.4.0/23
+    app = { newbits = 8, netnum = 1 }                                            # 10.x.1.0/24
+    pe  = { newbits = 8, netnum = 2 }                                            # 10.x.2.0/24
+    aca = { newbits = 7, netnum = 2, delegation = "Microsoft.App/environments" } # 10.x.4.0/23
   }
   validation {
     condition     = alltrue([for s in values(var.spoke_subnets) : s.newbits > 0 && s.netnum >= 0])
