@@ -17,8 +17,9 @@ locals {
   spoke_subnets = {
     for pair in setproduct(keys(var.envs), keys(var.spoke_subnets)) :
     "${pair[0]}-${pair[1]}" => {
-      env  = pair[0]
-      name = pair[1]
+      env        = pair[0]
+      name       = pair[1]
+      delegation = var.spoke_subnets[pair[1]].delegation
       prefix = cidrsubnet(
         var.envs[pair[0]].address_space,
         var.spoke_subnets[pair[1]].newbits,

@@ -56,6 +56,18 @@ resource "azurerm_subnet" "spoke_subnets" {
   virtual_network_name = azurerm_virtual_network.vnets[each.value.env].name
   resource_group_name  = azurerm_resource_group.resource_groups[each.value.env].name
   address_prefixes     = [each.value.prefix]
+
+  dynamic "delegation" {
+    for_each = each.value.delegation != null ? [each.value.delegation] : []
+    content {
+      name = "delegation"
+
+      service_delegation {
+        name    = delegation.value
+        actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
+      }
+    }
+  }
 }
 
 resource "azurerm_network_security_group" "spoke_nsg" {
@@ -64,6 +76,12 @@ resource "azurerm_network_security_group" "spoke_nsg" {
   location            = var.location
   name                = "nsg-${var.prefix}-${each.value.env}-${each.value.name}"
   tags                = local.tags[each.value.env]
+}
+
+resource "azurerm_subnet_network_security_group_association" "nw_spoke_associations" {
+  for_each                  = local.spoke_subnets
+  subnet_id                 = azurerm_subnet.spoke_subnets[each.key].id
+  network_security_group_id = azurerm_network_security_group.spoke_nsg[each.key].id
 }
 
 resource "azurerm_virtual_network_peering" "hub_to_spoke" {
